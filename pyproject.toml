@@ -1,0 +1,6 @@
+[dependency-groups]
+common = [
+    "kagglehub[pandas-datasets]",
+    "torchvision",
+]
+
