@@ -12,13 +12,19 @@ DATA_DIR = ROOT_DIR / "data"
 
 
 class ImageNet100(Dataset):
-    def __init__(self, path: str, split: str, seed=42, high_res_transform=None, low_res_transform=None):
-        """Index images and select split ('train', 'val', or 'test')."""
+    def __init__(self, path: str, high_res_transform, low_res_transform):
+        """Dataset wrapper for ImageNet100 dataset. Transform must include conversion to
+        torch tensor and if necessary normalization. low_res_transform is applied to the 
+        high_res_transform output to generate low resolution images.
+        """
         self.data = sorted(
             file for file in Path(path).rglob("*")
             if file.is_file() and file.suffix.lower() in {".jpg", ".jpeg", ".png"}
         )
-        self.data = self.data
+
+        if high_res_transform is None or low_res_transform is None:
+            raise ValueError("Both high_res_transform and low_res_transform must be provided.")
+
         self.high_res_transform = high_res_transform
         self.low_res_transform = low_res_transform
 
@@ -28,12 +34,9 @@ class ImageNet100(Dataset):
     def __getitem__(self, index):
         with Image.open(self.data[index]) as image:
             image = image.convert("RGB")
-            if self.high_res_transform is not None:
-                high_res_image = self.high_res_transform(image)
-            if self.low_res_transform is not None:
-                low_res_image = self.low_res_transform(image)
-            return low_res_image, high_res_image
-
+            high_res_image = self.high_res_transform(image)
+            low_res_image = self.low_res_transform(high_res_image)
+        return high_res_image, low_res_image
 
 def create_split(
         dataset: ImageNet100,
@@ -44,16 +47,20 @@ def create_split(
     Create train, val, test split for imagenet-100 dataset,
     'split' is a tuple of three floats that sum to 1.0, e.g. (0.7, 0.2, 0.1)
     """
-    if sum(split) != 1.0:
-        raise ValueError("Split must sum to 1.0")
+    if sum(split) > 1.0:
+        raise ValueError("Sum of split values must be less than 1.0")
     train, val, test = random_split(
         dataset,
-        [int(len(dataset) * split[0]), int(len(dataset) * split[1]),  len(dataset) *split[2]],
+        [
+            int(len(dataset) * split[0]),
+            int(len(dataset) * split[1]),
+            len(dataset) - int(len(dataset) * split[0]) - int(len(dataset) * split[1])
+            ],
         generator=torch.Generator().manual_seed(seed)
         )
     return train, val, test
 
-def get_dataloder(
+def get_dataloader(
         dataset: ImageNet100,
         batch_size: int,
         shuffle: bool = True,
