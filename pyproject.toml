@@ -4,5 +4,6 @@ common = [
     "kaggle",
     "torchvision",
     "torch",
+    "matplotlib",
 ]
 
