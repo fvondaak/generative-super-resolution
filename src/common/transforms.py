@@ -1,12 +1,15 @@
-# 
+# Image transforms
 
-import numpy as np
-import torchvision.transforms as tf
+from torchvision import transforms as tf
+from torchvision.transforms.functional import center_crop
 
-def adjust_resolution(images: np.ndarray, resolution: int = 128) -> tf.Compose:
-    original_resolution = images.shape[1]
+def center_square(image):
+    side = min(image.size)  # PIL size is (width, height)
+    return center_crop(image, [side, side])
 
+def adjust_resolution(resolution: int = 128) -> tf.Compose:
     return tf.Compose([
-        tf.ToTensor,
-        tf.Resize((resolution, resolution))
+        center_square,
+        tf.Resize((resolution, resolution), antialias=True),
+        tf.ToTensor(),
     ])
