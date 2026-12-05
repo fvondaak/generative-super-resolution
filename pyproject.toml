@@ -1,6 +1,8 @@
 [dependency-groups]
 common = [
     "kagglehub[pandas-datasets]",
+    "kaggle",
     "torchvision",
+    "torch",
 ]
 
