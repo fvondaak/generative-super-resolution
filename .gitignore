@@ -1,3 +1,7 @@
 data
 *venv*
 uv.lock
+__pycache__/
+checkpoints
+cache
+runs

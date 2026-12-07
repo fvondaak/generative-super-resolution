@@ -13,3 +13,15 @@ def adjust_resolution(resolution: int = 128) -> tf.Compose:
         tf.Resize((resolution, resolution), antialias=True),
         tf.ToTensor(),
     ])
+
+def clamp_unit(image):
+    return image.clamp(0, 1)
+
+def downsample(resolution: int = 32) -> tf.Compose:
+    # Low resolution from the high resolution tensor. Bicubic + antialias is the
+    # degradation EDSR was trained with (DIV2K bicubic), so its pretrained weights
+    # work best on it. Bicubic can overshoot [0, 1], hence the clamp.
+    return tf.Compose([
+        tf.Resize((resolution, resolution), interpolation=tf.InterpolationMode.BICUBIC, antialias=True),
+        clamp_unit,
+    ])
