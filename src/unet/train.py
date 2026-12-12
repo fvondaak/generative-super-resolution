@@ -86,6 +86,7 @@ def save_model(model: nn.Module, path: Path = DEFAULT_CHECKPOINT):
     """Save the model's state dictionary."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    print("saving model...")
     torch.save(model.state_dict(), path)
 
 
