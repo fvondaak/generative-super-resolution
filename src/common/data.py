@@ -12,15 +12,22 @@ DATA_DIR = ROOT_DIR / "data"
 
 
 class ImageNet100(Dataset):
-    def __init__(self, path: str, high_res_transform, low_res_transform):
+    def __init__(
+        self, path: str, high_res_transform, low_res_transform, *, max_samples: int | None = None
+    ):
         """Dataset wrapper for ImageNet100 dataset. Transform must include conversion to
         torch tensor and if necessary normalization. low_res_transform is applied to the 
         high_res_transform output to generate low resolution images.
+        Set max_samples to keep only the first max_samples paths in sorted order.
         """
         self.data = sorted(
             file for file in Path(path).rglob("*")
             if file.is_file() and file.suffix.lower() in {".jpg", ".jpeg", ".png"}
         )
+        if max_samples is not None:
+            if max_samples < 1:
+                raise ValueError("max_samples must be at least 1")
+            self.data = self.data[:max_samples]
 
         if high_res_transform is None or low_res_transform is None:
             raise ValueError("Both high_res_transform and low_res_transform must be provided.")
