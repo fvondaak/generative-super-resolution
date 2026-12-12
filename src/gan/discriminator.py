@@ -22,7 +22,7 @@ class GANDiscriminator(nn.Module):
         self.initial_conv = nn.Conv2d(in_channels, num_filters, kernel_size=3, stride=1, padding=1)
         self.leaky_relu = nn.LeakyReLU(0.2)
 
-        # Convolutional blocks
+        # Convolutional blocks, not sure how many to use here
         self.conv_blocks = nn.Sequential(
             ConvBlock(num_filters, num_filters * 2, stride=2),  # Downsample
             ConvBlock(num_filters * 2, num_filters * 4, stride=2),  # Downsample
