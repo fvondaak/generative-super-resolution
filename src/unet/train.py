@@ -14,6 +14,7 @@ from torchvision import transforms as tf
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
 DEFAULT_BATCH_SIZE = 32
+DEFAULT_CHECKPOINT = ROOT_DIR / "trained_models" / "unet.pth"
 
 LOSS_FUNCTION = nn.MSELoss()  # Mean Squared Error Loss for image reconstruction for now
 
@@ -81,11 +82,22 @@ def evaluate(loss_function, model, dataloader, device):
     avg_loss = total_loss / len(dataloader)
     return avg_loss
 
+def save_model(model: nn.Module, path: Path = DEFAULT_CHECKPOINT):
+    """Save the model's state dictionary."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), path)
+
+
 def train_model(model, train_loader, val_loader, optimizer, scheduler, num_epochs, device, loss_function):
+    best_val_loss = float("inf")
     for epoch in range(num_epochs):
         avg_train_loss, avg_val_loss = train_one_epoch(
             loss_function, model, optimizer, train_loader, val_loader, device
         )
+        if avg_val_loss < best_val_loss:
+            save_model(model)
+            best_val_loss = avg_val_loss
         lr = scheduler.get_last_lr()[0]
         print(f"Epoch [{epoch+1}/{num_epochs}], Train Loss: {avg_train_loss:.4f}, Val Loss: {avg_val_loss:.4f}, LR: {lr:.6g}")
         scheduler.step()
